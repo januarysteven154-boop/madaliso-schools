@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Madaliso Schools | Madaliso High School and Madaliso Private Primary School</title>
+  <meta name="description" content="Madaliso High School and Madaliso Private Primary School. Explore our campus, learn about our programmes, and access student and teacher portals.">
+  <style>
+    :root { --navy: #0b2545; --gold: #c9a227; --light: #f5f7fa; --text: #1f2933; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--light); line-height: 1.6; }
+    header { background: var(--navy); color: #fff; padding: 1rem 1.25rem; position: sticky; top: 0; z-index: 10; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    .logo { font-weight: 700; font-size: 1.15rem; letter-spacing: .5px; }
+    nav a { color: #fff; text-decoration: none; margin-left: 1rem; font-size: .95rem; }
+    nav a:hover { color: var(--gold); }
+    .hero { background: linear-gradient(135deg, var(--navy), #1d4f91); color: #fff; text-align: center; padding: 5rem 1.25rem; }
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin-bottom: .75rem; }
+    .hero p { max-width: 640px; margin: 0 auto 1.75rem; opacity: .92; }
+    .btn { display: inline-block; background: var(--gold); color: var(--navy); padding: .75rem 1.5rem; border-radius: 6px; font-weight: 700; text-decoration: none; margin: .25rem; }
+    .btn.outline { background: transparent; color: #fff; border: 2px solid #fff; }
+    section { max-width: 1000px; margin: 0 auto; padding: 3.5rem 1.25rem; }
+    section h2 { color: var(--navy); font-size: 1.7rem; margin-bottom: 1rem; text-align: center; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+    .card { background: #fff; border-radius: 10px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,.07); border-top: 4px solid var(--gold); }
+    .card h3 { color: var(--navy); margin-bottom: .5rem; }
+    .tour { background: #fff; border-radius: 10px; padding: 2.5rem 1.5rem; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,.07); }
+    footer { background: var(--navy); color: #cfd8e3; text-align: center; padding: 2rem 1rem; font-size: .9rem; }
+    footer a { color: var(--gold); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <div class="logo">Madaliso Schools</div>
+      <nav>
+        <a href="#schools">Schools</a>
+        <a href="#tour">Campus Tour</a>
+        <a href="#portals">Portals</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Welcome to Madaliso Schools</h1>
+      <p>Quality primary and secondary education, built on discipline, character and academic excellence.</p>
+      <a class="btn" href="#tour">Explore Our Campus</a>
+      <a class="btn outline" href="#portals">Student and Teacher Login</a>
+    </div>
+
+    <section id="schools">
+      <h2>Our Schools</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Madaliso High School</h3>
+          <p>Secondary education preparing students for national examinations and the next stage of their lives.</p>
+        </div>
+        <div class="card">
+          <h3>Madaliso Private Primary School</h3>
+          <p>A caring foundation for young learners, focused on literacy, numeracy and good habits.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tour">
+      <h2>Campus Tour</h2>
+      <div class="tour">
+        <p>Our 3D campus tour is coming soon. Walk through our classrooms, grounds and facilities from anywhere.</p>
+      </div>
+    </section>
+
+    <section id="portals">
+      <h2>Portals</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Student Login</h3>
+          <p>Access your results, timetable and learning resources.</p>
+        </div>
+        <div class="card">
+          <h3>Parent Results</h3>
+          <p>Check your child's results using their student ID and your details.</p>
+        </div>
+        <div class="card">
+          <h3>Teacher Login</h3>
+          <p>Manage exams, record scores and generate school reports.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>Contact Us</h2>
+      <p style="text-align:center;">Add your address, phone number and email here.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Madaliso Schools. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>
