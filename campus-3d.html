@@ -10,14 +10,14 @@
   <meta property="og:site_name" content="Madalitso Schools">
   <meta property="og:title" content="3D Campus Tour | Madalitso Schools">
   <meta property="og:description" content="Walk around a 3D model of the Madalitso High Schools campus in Soche, Blantyre.">
-  <meta property="og:url" content="https://madalitso-schools.neocities.org/campus-3d.html">
-  <meta property="og:image" content="https://madalitso-schools.neocities.org/campus.jpg">
+  <meta property="og:url" content="https://madaliso-schools.edulibrary.workers.dev/campus-3d.html">
+  <meta property="og:image" content="https://madaliso-schools.edulibrary.workers.dev/campus.jpg">
   <meta property="og:image:alt" content="Madalitso High Schools campus">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="3D Campus Tour | Madalitso Schools">
   <meta name="twitter:description" content="Walk around a 3D model of the Madalitso High Schools campus in Soche, Blantyre.">
-  <meta name="twitter:image" content="https://madalitso-schools.neocities.org/campus.jpg">
-  <link rel="canonical" href="https://madalitso-schools.neocities.org/campus-3d.html">
+  <meta name="twitter:image" content="https://madaliso-schools.edulibrary.workers.dev/campus.jpg">
+  <link rel="canonical" href="https://madaliso-schools.edulibrary.workers.dev/campus-3d.html">
   <!-- /social-preview -->
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
@@ -41,7 +41,7 @@
           <p>This 3D view needs a browser with WebGL. You can still see the campus in the <a href="photos.html">photos</a>.</p>
         </div>
       </div>
-      <p class="hint">Drag to look around. Pinch or scroll to zoom.</p>
+      <p class="hint">Drag to look around. Pinch or scroll to zoom. Two fingers to move.</p>
     </section>
   </main>
 
@@ -54,140 +54,300 @@
       var el = document.getElementById('campus');
 
       function showFallback() {
-        el.querySelector('canvas') && el.querySelector('canvas').remove();
-        document.getElementById("fallback").style.display = "grid";
+        var cv = el.querySelector('canvas');
+        if (cv) cv.remove();
+        document.getElementById('fallback').style.display = 'grid';
       }
 
       try {
         if (!window.THREE || !THREE.OrbitControls) { showFallback(); return; }
 
-        var scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xBFD9E8);
-        scene.fog = new THREE.Fog(0xBFD9E8, 70, 160);
+        // Seeded random so the trees and plants sit in the same places on every visit
+        var seed = 7;
+        function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+        function range(a, b) { return a + rand() * (b - a); }
 
-        var camera = new THREE.PerspectiveCamera(45, el.clientWidth / el.clientHeight, 0.1, 500);
-        camera.position.set(30, 20, 38);
+        // Procedural textures, generated in the browser
+        function makeTexture(w, h, draw, repeat) {
+          var c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          draw(c.getContext('2d'), w, h);
+          var t = new THREE.CanvasTexture(c);
+          t.wrapS = t.wrapT = THREE.RepeatWrapping;
+          if (repeat) t.repeat.set(repeat[0], repeat[1]);
+          t.encoding = THREE.sRGBEncoding;
+          t.anisotropy = 4;
+          return t;
+        }
+        function speckle(g, w, h, colors, count, size) {
+          for (var i = 0; i < count; i++) {
+            g.fillStyle = colors[Math.floor(rand() * colors.length)];
+            g.globalAlpha = range(0.15, 0.55);
+            g.fillRect(rand() * w, rand() * h, size, size);
+          }
+          g.globalAlpha = 1;
+        }
+
+        var plasterTex = makeTexture(256, 256, function (g, w, h) {
+          g.fillStyle = '#F2EBDC'; g.fillRect(0, 0, w, h);
+          speckle(g, w, h, ['#E4D9C2', '#FFFFFF', '#D8CBB0', '#EFE6D2'], 3000, 2);
+          g.fillStyle = 'rgba(160,140,110,0.08)';
+          for (var y = 0; y < h; y += 64) g.fillRect(0, y, w, 2);
+        }, [2, 2]);
+
+        var roofTex = makeTexture(128, 256, function (g, w, h) {
+          for (var y = 0; y < h; y += 12) {
+            var grd = g.createLinearGradient(0, y, 0, y + 12);
+            grd.addColorStop(0, '#C4544A');
+            grd.addColorStop(0.5, '#A23E35');
+            grd.addColorStop(1, '#8C332C');
+            g.fillStyle = grd;
+            g.fillRect(0, y, w, 12);
+          }
+          for (var x = 0; x < w; x += 16) {
+            g.fillStyle = 'rgba(255,220,200,0.18)'; g.fillRect(x, 0, 3, h);
+            g.fillStyle = 'rgba(40,10,10,0.25)'; g.fillRect(x + 8, 0, 2, h);
+          }
+        }, [3, 6]);
+
+        var grassTex = makeTexture(256, 256, function (g, w, h) {
+          g.fillStyle = '#5E8F3C'; g.fillRect(0, 0, w, h);
+          speckle(g, w, h, ['#4C7A30', '#78A84E', '#6B9C44', '#3F6A27'], 5000, 2);
+        }, [40, 40]);
+
+        var pathTex = makeTexture(256, 256, function (g, w, h) {
+          g.fillStyle = '#D6C9AB'; g.fillRect(0, 0, w, h);
+          speckle(g, w, h, ['#CBBD9C', '#E4DAC2', '#BFB08E'], 1800, 2);
+          g.strokeStyle = 'rgba(110,95,70,0.45)'; g.lineWidth = 2;
+          for (var i = 0; i <= w; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
+          for (var j = 0; j <= h; j += 64) { g.beginPath(); g.moveTo(0, j); g.lineTo(w, j); g.stroke(); }
+        }, [1, 8]);
+
+        var glassTex = makeTexture(128, 160, function (g, w, h) {
+          var grd = g.createLinearGradient(0, 0, w, h);
+          grd.addColorStop(0, '#41606E');
+          grd.addColorStop(0.5, '#2A3F4A');
+          grd.addColorStop(1, '#5C7E88');
+          g.fillStyle = grd; g.fillRect(0, 0, w, h);
+          g.fillStyle = 'rgba(255,255,255,0.12)';
+          g.beginPath(); g.moveTo(10, 0); g.lineTo(60, 0); g.lineTo(10, 70); g.closePath(); g.fill();
+          g.strokeStyle = '#EDE6D6'; g.lineWidth = 6;
+          g.strokeRect(3, 3, w - 6, h - 6);
+          g.beginPath(); g.moveTo(w / 2, 3); g.lineTo(w / 2, h - 3); g.stroke();
+          g.beginPath(); g.moveTo(3, h / 2); g.lineTo(w - 3, h / 2); g.stroke();
+        });
+
+        var barkTex = makeTexture(64, 128, function (g, w, h) {
+          g.fillStyle = '#6B4A2B'; g.fillRect(0, 0, w, h);
+          g.fillStyle = 'rgba(40,25,10,0.35)';
+          for (var x = 0; x < w; x += 6) g.fillRect(x, 0, 2, h);
+        });
+
+        var foliageTex = makeTexture(128, 128, function (g, w, h) {
+          g.fillStyle = '#3F7A34'; g.fillRect(0, 0, w, h);
+          speckle(g, w, h, ['#2E5F26', '#5A9A48', '#6FAF55', '#2A4F20'], 1400, 3);
+        }, [2, 2]);
+
+        var skyTex = makeTexture(16, 256, function (g, w, h) {
+          var grd = g.createLinearGradient(0, 0, 0, h);
+          grd.addColorStop(0, '#5E9BD6');
+          grd.addColorStop(0.6, '#A9D2EE');
+          grd.addColorStop(1, '#E9F4FA');
+          g.fillStyle = grd; g.fillRect(0, 0, w, h);
+        });
+        skyTex.wrapS = skyTex.wrapT = THREE.ClampToEdgeWrapping;
+
+        var signTex = makeTexture(1024, 300, function (g, w, h) {
+          g.fillStyle = '#FBF8F0'; g.fillRect(0, 0, w, h);
+          g.textAlign = 'center';
+          g.fillStyle = '#1F5AA6'; g.font = 'bold 118px Arial, sans-serif';
+          g.fillText('MADALITSO', w / 2, 120);
+          g.fillStyle = '#C8322A'; g.font = 'bold 70px Arial, sans-serif';
+          g.fillText('(PVT)', w / 2 - 150, 205);
+          g.fillStyle = '#1F5AA6';
+          g.fillText('HIGH SCHOOLS', w / 2 + 70, 205);
+          g.fillStyle = '#222'; g.font = 'italic 50px Arial, sans-serif';
+          g.fillText('"A Pathway to Success"', w / 2, 262);
+        });
+
+        // Materials
+        var wallMat = new THREE.MeshStandardMaterial({ map: plasterTex, roughness: 0.9 });
+        var roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.6, metalness: 0.05 });
+        var glassMat = new THREE.MeshStandardMaterial({ map: glassTex, roughness: 0.2, metalness: 0.2 });
+        var trimMat = new THREE.MeshStandardMaterial({ color: 0x2F5A3A, roughness: 0.6 });
+        var darkMat = new THREE.MeshStandardMaterial({ color: 0x1F2E26, roughness: 0.7 });
+        var grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 });
+        var pathMat = new THREE.MeshStandardMaterial({ map: pathTex, roughness: 0.95 });
+        var barkMat = new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.95 });
+        var leafMat = new THREE.MeshStandardMaterial({ map: foliageTex, roughness: 0.9 });
+        var leafDarkMat = new THREE.MeshStandardMaterial({ color: 0x2E5F26, roughness: 0.9 });
+        var frondMat = new THREE.MeshStandardMaterial({ color: 0x3B7A2E, roughness: 0.8, side: THREE.DoubleSide });
+        var hedgeMat = new THREE.MeshStandardMaterial({ color: 0x4E8A3A, roughness: 0.95 });
+        var flowerMat = new THREE.MeshStandardMaterial({ color: 0xB3302A, roughness: 0.8 });
+        var signMat = new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.5 });
+
+        // Scene
+        var scene = new THREE.Scene();
+        scene.background = skyTex;
 
         var renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(el.clientWidth, el.clientHeight);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         el.appendChild(renderer.domElement);
 
-        scene.add(new THREE.HemisphereLight(0xffffff, 0x556644, 0.9));
-        var sun = new THREE.DirectionalLight(0xffffff, 0.8);
-        sun.position.set(25, 40, 15);
+        var camera = new THREE.PerspectiveCamera(42, el.clientWidth / el.clientHeight, 0.5, 600);
+        camera.position.set(44, 40, 66);
+
+        scene.add(new THREE.HemisphereLight(0xdff1ff, 0x5a6b3a, 0.85));
+        var sun = new THREE.DirectionalLight(0xfff1d6, 1.15);
+        sun.position.set(40, 60, 30);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(1024, 1024);
+        sun.shadow.camera.left = -60; sun.shadow.camera.right = 60;
+        sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60;
+        sun.shadow.camera.near = 1; sun.shadow.camera.far = 200;
+        sun.shadow.bias = -0.0006;
         scene.add(sun);
 
-        var grassMat = new THREE.MeshLambertMaterial({ color: 0x5C8F3E });
-        var wallMat = new THREE.MeshLambertMaterial({ color: 0xF7F1E3 });
-        var roofMat = new THREE.MeshLambertMaterial({ color: 0xB8463F });
-        var glassMat = new THREE.MeshLambertMaterial({ color: 0x3B4A55 });
-        var pathMat = new THREE.MeshLambertMaterial({ color: 0xD9C9A8 });
-        var gateMat = new THREE.MeshLambertMaterial({ color: 0x2F5A3A });
-        var trunkMat = new THREE.MeshLambertMaterial({ color: 0x6B4A2B });
-        var leafMat = new THREE.MeshLambertMaterial({ color: 0x3F7A34 });
-
-        function box(w, h, d, mat, x, y, z) {
-          var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        function mesh(geo, mat, parent, x, y, z) {
+          var m = new THREE.Mesh(geo, mat);
+          m.castShadow = true;
+          m.receiveShadow = true;
           m.position.set(x, y, z);
+          (parent || scene).add(m);
           return m;
         }
 
         // Ground
-        var ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), grassMat);
+        var ground = mesh(new THREE.PlaneGeometry(220, 220), grassMat);
         ground.rotation.x = -Math.PI / 2;
-        scene.add(ground);
+        ground.position.y = 0;
+        ground.castShadow = false;
 
-        // Central path from the gate into the courtyard
-        var path = new THREE.Mesh(new THREE.PlaneGeometry(5, 34), pathMat);
+        // Courtyard path from the gate to the back block
+        var path = mesh(new THREE.PlaneGeometry(7, 46), pathMat);
         path.rotation.x = -Math.PI / 2;
-        path.position.set(0, 0.02, 4);
-        scene.add(path);
+        path.position.set(0, 0.03, 2);
+        path.receiveShadow = true;
+        var yard = mesh(new THREE.PlaneGeometry(40, 16), pathMat);
+        yard.rotation.x = -Math.PI / 2;
+        yard.position.set(0, 0.03, 20);
+        yard.receiveShadow = true;
 
-        // A block: white walls with a red gabled roof, windows on both long faces
-        function block(x, z, len, depth, windows) {
+        // Block: plaster walls, red gabled roof, windows and a door on the long faces
+        function block(cx, cz, len, depth, alongZ) {
           var g = new THREE.Group();
-          var wallH = 3.4, roofH = 1.8;
-          g.add(box(len, wallH, depth, wallMat, 0, wallH / 2, 0));
+          g.position.set(cx, 0, cz);
+          if (alongZ) g.rotation.y = Math.PI / 2;
+          scene.add(g);
+
+          var wallH = 3.6, roofH = 2.2;
+          mesh(new THREE.BoxGeometry(len, wallH, depth), wallMat, g, 0, wallH / 2, 0);
 
           var shape = new THREE.Shape();
-          shape.moveTo(-depth / 2 - 0.4, 0);
-          shape.lineTo(depth / 2 + 0.4, 0);
+          shape.moveTo(-depth / 2 - 0.9, 0);
+          shape.lineTo(depth / 2 + 0.9, 0);
           shape.lineTo(0, roofH);
           shape.closePath();
-          var roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false }), roofMat);
+          var roof = mesh(new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false }), roofMat, g, -len / 2, wallH, 0);
           roof.rotation.y = Math.PI / 2;
-          roof.position.set(-len / 2, wallH, 0);
-          g.add(roof);
 
-          var n = windows || Math.floor(len / 2);
+          var n = Math.max(2, Math.floor(len / 2.8));
           for (var i = 0; i < n; i++) {
             var wx = -len / 2 + (i + 0.5) * (len / n);
-            g.add(box(0.9, 1.2, 0.12, glassMat, wx, 1.7, depth / 2 + 0.06));
-            g.add(box(0.9, 1.2, 0.12, glassMat, wx, 1.7, -depth / 2 - 0.06));
+            mesh(new THREE.BoxGeometry(1.2, 1.5, 0.1), glassMat, g, wx, 1.9, depth / 2 + 0.06);
+            mesh(new THREE.BoxGeometry(1.2, 1.5, 0.1), glassMat, g, wx, 1.9, -depth / 2 - 0.06);
           }
-          g.position.set(x, 0, z);
-          scene.add(g);
+          mesh(new THREE.BoxGeometry(1.5, 2.3, 0.12), trimMat, g, len * 0.22 - len / 2, 1.15, depth / 2 + 0.07);
+          return g;
         }
 
-        block(-11, -6, 14, 6);
-        block(11, -6, 14, 6);
-        block(0, -17, 12, 6);
-        block(-13, 11, 8, 6);
-        block(13, 11, 8, 6);
+        // Layout taken from the aerial photo
+        block(-14, -5, 28, 7, true);   // left wing along the path
+        block(14, -7, 24, 7, true);    // right wing along the path
+        block(0, -26, 22, 7, false);   // back block
+        block(17, 14, 9, 7, false);    // front right block, beside the gate
+        block(-19, 17, 9, 7, false);   // front left block
 
-        // Gate wall with the school sign
-        scene.add(box(24, 2.6, 0.6, wallMat, 0, 1.3, 24));
-        scene.add(box(4.6, 2.2, 0.2, gateMat, -4.5, 1.1, 24.3));
-        scene.add(box(4.6, 2.2, 0.2, gateMat, 0, 1.1, 24.3));
-        scene.add(box(1.2, 3.2, 1.2, wallMat, -12.5, 1.6, 24));
-        scene.add(box(1.2, 3.2, 1.2, wallMat, 12.5, 1.6, 24));
+        // Gate, posts and school sign wall
+        mesh(new THREE.BoxGeometry(14, 2.2, 0.8), wallMat, null, -5, 1.1, 27);
+        mesh(new THREE.BoxGeometry(10, 2.6, 0.5), wallMat, null, 13, 1.3, 26.2);
+        mesh(new THREE.BoxGeometry(0.2, 2.6, 0.2), darkMat, null, 0, 1.3, 26.4);
+        mesh(new THREE.BoxGeometry(6, 2.4, 0.2), trimMat, null, -3, 1.2, 27.1);
+        mesh(new THREE.BoxGeometry(6, 2.4, 0.2), trimMat, null, 3, 1.2, 27.1);
+        mesh(new THREE.BoxGeometry(1.2, 3.4, 1.2), wallMat, null, -6.2, 1.7, 27.1);
+        mesh(new THREE.BoxGeometry(1.2, 3.4, 1.2), wallMat, null, 6.2, 1.7, 27.1);
+        var sign = mesh(new THREE.PlaneGeometry(8, 2.3), signMat, null, 13, 1.8, 26.6);
+        sign.castShadow = false;
+        // Low boundary walls with red flowering bushes
+        mesh(new THREE.BoxGeometry(18, 1.5, 0.5), wallMat, null, -28, 0.75, 28);
+        mesh(new THREE.BoxGeometry(12, 1.5, 0.5), wallMat, null, 34, 0.75, 28);
+        for (var b = -36; b <= -20; b += 2.4) {
+          mesh(new THREE.SphereGeometry(0.9, 8, 6), hedgeMat, null, b, 1.2, 28.6).castShadow = false;
+          mesh(new THREE.SphereGeometry(0.35, 6, 4), flowerMat, null, b + 0.3, 1.9, 28.7).castShadow = false;
+        }
+        // Hedges along the path
+        for (var z = -20; z <= 18; z += 3.5) {
+          mesh(new THREE.SphereGeometry(1.1, 8, 6), hedgeMat, null, -4.5, 0.9, z);
+          mesh(new THREE.SphereGeometry(1.1, 8, 6), hedgeMat, null, 4.5, 0.9, z);
+        }
 
-        var c = document.createElement('canvas');
-        c.width = 1024; c.height = 320;
-        var ctx = c.getContext('2d');
-        ctx.fillStyle = '#FBF5EA';
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.fillStyle = '#6E1F2F';
-        ctx.font = 'bold 110px Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('MADALITSO', c.width / 2, 130);
-        ctx.font = 'bold 64px Georgia, serif';
-        ctx.fillText('HIGH SCHOOLS', c.width / 2, 210);
-        ctx.fillStyle = '#B8861B';
-        ctx.font = 'italic 44px Georgia, serif';
-        ctx.fillText('A Pathway to Success', c.width / 2, 280);
-        var signTex = new THREE.CanvasTexture(c);
-        var sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.2), new THREE.MeshBasicMaterial({ map: signTex }));
-        sign.position.set(0, 2.4, 24.35);
-        scene.add(sign);
+        // Palms
+        function palm(x, z, s) {
+          var g = new THREE.Group();
+          g.position.set(x, 0, z);
+          scene.add(g);
+          mesh(new THREE.CylinderGeometry(0.18 * s, 0.26 * s, 4.2 * s, 8), barkMat, g, 0, 2.1 * s, 0);
+          for (var i = 0; i < 7; i++) {
+            var f = mesh(new THREE.ConeGeometry(0.9 * s, 3.4 * s, 4), frondMat, g, 0, 4.2 * s, 0);
+            f.rotation.order = 'YXZ';
+            f.rotation.y = (i / 7) * Math.PI * 2;
+            f.rotation.x = 1.25;
+          }
+        }
+        palm(-2.6, 4, 1.1); palm(2.6, 0, 1.0); palm(-2.6, -6, 1.15);
+        palm(2.6, -12, 1.0); palm(-2.6, 10, 1.05); palm(3.2, 17, 0.95);
 
-        // Trees
+        // Round trees
         function tree(x, z, s) {
           var g = new THREE.Group();
-          var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * s, 0.35 * s, 2 * s, 8), trunkMat);
-          trunk.position.y = s;
-          g.add(trunk);
-          var leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(2 * s, 1), leafMat);
-          leaves.position.y = 3.4 * s;
-          g.add(leaves);
           g.position.set(x, 0, z);
           scene.add(g);
+          mesh(new THREE.CylinderGeometry(0.22 * s, 0.32 * s, 2.4 * s, 8), barkMat, g, 0, 1.2 * s, 0);
+          mesh(new THREE.IcosahedronGeometry(2.2 * s, 1), leafMat, g, 0, 3.8 * s, 0);
+          mesh(new THREE.IcosahedronGeometry(1.5 * s, 1), leafDarkMat, g, 0.9 * s, 4.6 * s, 0.4 * s);
         }
-        [[-24, -22, 1.2], [-20, 2, 1], [22, -24, 1.3], [24, 2, 1.1], [-28, 14, 1], [28, 16, 1.2],
-         [-6, 30, 1], [8, 32, 1.1], [-22, -10, 1.1], [22, -10, 1], [0, -30, 1.3], [-14, 30, 1.2]]
-          .forEach(function (t) { tree(t[0], t[1], t[2]); });
+        for (var t = 0; t < 34; t++) {
+          var tx = range(-70, 70), tz = range(-60, 60);
+          // keep trees off the buildings and courtyard
+          if (tx > -36 && tx < 36 && tz > -34 && tz < 34) continue;
+          tree(tx, tz, range(0.9, 1.5));
+        }
+
+        // Simple clouds
+        var cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.15 });
+        [[-60, 55, -90], [40, 60, -110], [-10, 70, -140], [80, 58, -80]].forEach(function (c) {
+          var cl = mesh(new THREE.SphereGeometry(7, 12, 8), cloudMat, null, c[0], c[1], c[2]);
+          cl.scale.set(2.2, 0.6, 1.2);
+          cl.castShadow = false;
+          var cl2 = mesh(new THREE.SphereGeometry(5, 12, 8), cloudMat, null, c[0] + 8, c[1] - 1, c[2] + 2);
+          cl2.scale.set(1.8, 0.6, 1);
+          cl2.castShadow = false;
+        });
 
         var controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.08;
-        controls.target.set(0, 2.5, 4);
-        controls.minDistance = 12;
-        controls.maxDistance = 80;
+        controls.target.set(0, 2, 6);
+        controls.minDistance = 18;
+        controls.maxDistance = 120;
         controls.maxPolarAngle = Math.PI * 0.47;
-        controls.autoRotate = true;
-        controls.autoRotateSpeed = 0.35;
-        controls.addEventListener('start', function () { controls.autoRotate = false; });
+        controls.enablePan = true;
         controls.update();
 
         window.addEventListener('resize', function () {
