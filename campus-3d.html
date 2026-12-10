@@ -31,7 +31,7 @@
       <div class="wrap">
         <span class="eyebrow">3D tour</span>
         <h1>Our Campus</h1>
-        <p>Walk around the Madalitso High Schools campus.</p>
+        <p>Start from the real photo, then walk around the campus in 3D.</p>
       </div>
     </section>
 
@@ -42,6 +42,7 @@
         </div>
       </div>
       <p class="hint">Drag to look around. Pinch or scroll to zoom. Two fingers to move.</p>
+      <p class="hint" style="margin-top:0"><button class="btn" id="resetBtn" type="button">Back to the real photo view</button></p>
     </section>
   </main>
 
@@ -62,20 +63,25 @@
       try {
         if (!window.THREE || !THREE.OrbitControls) { showFallback(); return; }
 
+        // Position of the camera that took the real photo (tune these if the model and photo do not line up)
+        var PHOTO_POS = new THREE.Vector3(-4, 44, 96);
+        var PHOTO_LOOK = new THREE.Vector3(0, 0, -2);
+        var PHOTO_FOV = 36;
+
         var big = window.innerWidth > 900;
         var seed = 11;
         function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
         function range(a, b) { return a + rand() * (b - a); }
 
-        // ---------- Procedural textures ----------
-        function makeTexture(w, h, draw, repeat, linear) {
+        // ---------- Textures ----------
+        function makeTexture(w, h, draw, repeat) {
           var c = document.createElement('canvas');
           c.width = w; c.height = h;
           draw(c.getContext('2d'), w, h);
           var t = new THREE.CanvasTexture(c);
           t.wrapS = t.wrapT = THREE.RepeatWrapping;
           if (repeat) t.repeat.set(repeat[0], repeat[1]);
-          if (!linear) t.encoding = THREE.sRGBEncoding;
+          t.encoding = THREE.sRGBEncoding;
           t.anisotropy = big ? 8 : 4;
           return t;
         }
@@ -88,95 +94,11 @@
           }
           g.globalAlpha = 1;
         }
-        function blotches(g, w, h, colors, count) {
-          for (var i = 0; i < count; i++) {
-            var x = rand() * w, y = rand() * h, r = range(6, 26);
-            var grd = g.createRadialGradient(x, y, 0, x, y, r);
-            grd.addColorStop(0, colors[Math.floor(rand() * colors.length)]);
-            grd.addColorStop(1, 'rgba(0,0,0,0)');
-            g.fillStyle = grd;
-            g.fillRect(x - r, y - r, r * 2, r * 2);
-          }
-        }
 
-        var plasterTex = makeTexture(512, 512, function (g, w, h) {
-          g.fillStyle = '#EEE6D3'; g.fillRect(0, 0, w, h);
-          blotches(g, w, h, ['rgba(200,185,155,0.35)', 'rgba(255,255,250,0.35)', 'rgba(170,150,120,0.22)'], 90);
-          dots(g, w, h, ['#DCCFB6', '#FFFFFF', '#CDBFA3', '#E9E0CB'], 7000, 1, 2, 0.12, 0.45);
-          // soft streaks from roof edges
-          for (var x = 0; x < w; x += 128) {
-            var grd = g.createLinearGradient(0, 0, 0, h);
-            grd.addColorStop(0, 'rgba(120,100,70,0.0)');
-            grd.addColorStop(1, 'rgba(120,100,70,0.12)');
-            g.fillStyle = grd; g.fillRect(x + range(0, 20), 0, 6, h);
-          }
-        }, [1, 1]);
-
-        var plasterBump = makeTexture(256, 256, function (g, w, h) {
-          g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
-          dots(g, w, h, ['#6A6A6A', '#9A9A9A', '#7A7A7A'], 4000, 1, 2, 0.3, 0.7);
-        }, [2, 2], true);
-
-        var roofTex = makeTexture(256, 512, function (g, w, h) {
-          g.fillStyle = '#9C3D33'; g.fillRect(0, 0, w, h);
-          for (var y = 0; y < h; y += 14) {
-            var grd = g.createLinearGradient(0, y, 0, y + 14);
-            grd.addColorStop(0, '#B9574B');
-            grd.addColorStop(0.45, '#9C3D33');
-            grd.addColorStop(1, '#7E2C27');
-            g.fillStyle = grd; g.fillRect(0, y, w, 14);
-          }
-          blotches(g, w, h, ['rgba(60,25,20,0.35)', 'rgba(200,120,100,0.25)'], 60);
-          for (var x = 0; x < w; x += 24) {
-            g.fillStyle = 'rgba(255,225,210,0.22)'; g.fillRect(x, 0, 4, h);
-            g.fillStyle = 'rgba(30,8,8,0.35)'; g.fillRect(x + 10, 0, 3, h);
-          }
-        }, [2, 3]);
-
-        var roofBump = makeTexture(128, 256, function (g, w, h) {
-          for (var y = 0; y < h; y += 14) {
-            var grd = g.createLinearGradient(0, y, 0, y + 14);
-            grd.addColorStop(0, '#FFFFFF');
-            grd.addColorStop(0.5, '#6A6A6A');
-            grd.addColorStop(1, '#202020');
-            g.fillStyle = grd; g.fillRect(0, y, w, 14);
-          }
-        }, [2, 3], true);
-
-        var grassTex = makeTexture(512, 512, function (g, w, h) {
-          g.fillStyle = '#5B7F3F'; g.fillRect(0, 0, w, h);
-          blotches(g, w, h, ['rgba(90,110,50,0.5)', 'rgba(120,140,70,0.35)', 'rgba(60,80,35,0.45)', 'rgba(150,140,90,0.25)'], 140);
-          dots(g, w, h, ['#4A6E31', '#7A9A55', '#86A362', '#3E5E29', '#9AA56A'], 9000, 1, 2, 0.2, 0.6);
-        }, [36, 36]);
-
-        var dirtTex = makeTexture(256, 256, function (g, w, h) {
-          g.fillStyle = '#8A7A60'; g.fillRect(0, 0, w, h);
-          dots(g, w, h, ['#776A52', '#A39273', '#6B5F49'], 2200, 1, 2, 0.2, 0.5);
-        }, [6, 6]);
-
-        var pathTex = makeTexture(512, 512, function (g, w, h) {
-          g.fillStyle = '#CFC3A6'; g.fillRect(0, 0, w, h);
-          blotches(g, w, h, ['rgba(160,145,115,0.35)', 'rgba(240,235,220,0.3)'], 60);
-          dots(g, w, h, ['#BDB096', '#E0D7BF', '#A89A7E'], 3000, 1, 2, 0.2, 0.5);
-          g.strokeStyle = 'rgba(100,88,64,0.5)'; g.lineWidth = 3;
-          for (var i = 0; i <= w; i += 128) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
-          for (var j = 0; j <= h; j += 128) { g.beginPath(); g.moveTo(0, j); g.lineTo(w, j); g.stroke(); }
-        }, [1, 6]);
-
-        var glassTex = makeTexture(128, 160, function (g, w, h) {
-          var grd = g.createLinearGradient(0, 0, w, h);
-          grd.addColorStop(0, '#4D6672');
-          grd.addColorStop(0.5, '#2B404A');
-          grd.addColorStop(1, '#58777F');
-          g.fillStyle = grd; g.fillRect(0, 0, w, h);
-          g.fillStyle = 'rgba(255,255,255,0.14)';
-          g.beginPath(); g.moveTo(8, 0); g.lineTo(58, 0); g.lineTo(8, 72); g.closePath(); g.fill();
-          g.strokeStyle = '#EFE8D8'; g.lineWidth = 6;
-          g.strokeRect(3, 3, w - 6, h - 6);
-          g.beginPath(); g.moveTo(w / 2, 3); g.lineTo(w / 2, h - 3); g.stroke();
-          g.beginPath(); g.moveTo(3, h / 2); g.lineTo(w - 3, h / 2); g.stroke();
-        });
-
+        var foliageTex = makeTexture(256, 256, function (g, w, h) {
+          g.fillStyle = '#3D6F30'; g.fillRect(0, 0, w, h);
+          dots(g, w, h, ['#2B5423', '#5C8E45', '#6FA255', '#22401B'], 6000, 1, 3, 0.3, 0.8);
+        }, [2, 2]);
         var barkTex = makeTexture(128, 256, function (g, w, h) {
           g.fillStyle = '#5E4128'; g.fillRect(0, 0, w, h);
           for (var x = 0; x < w; x += 5) {
@@ -185,61 +107,88 @@
           }
         }, [1, 2]);
 
-        var foliageTex = makeTexture(256, 256, function (g, w, h) {
-          g.fillStyle = '#3D6F30'; g.fillRect(0, 0, w, h);
-          blotches(g, w, h, ['rgba(120,160,80,0.5)', 'rgba(20,40,15,0.5)'], 120);
-          dots(g, w, h, ['#2B5423', '#5C8E45', '#6FA255', '#22401B'], 6000, 1, 3, 0.3, 0.8);
-        }, [2, 2]);
+        // The real photo, projected onto the model
+        var photoTex = new THREE.TextureLoader().load('campus-real.jpg');
+        photoTex.encoding = THREE.sRGBEncoding;
 
-        var skyTex = makeTexture(512, 256, function (g, w, h) {
-          var grd = g.createLinearGradient(0, 0, 0, h);
-          grd.addColorStop(0, '#4E86C2');
-          grd.addColorStop(0.55, '#A7CDE6');
-          grd.addColorStop(0.8, '#DDEBF1');
-          grd.addColorStop(1, '#E8E4D6');
-          g.fillStyle = grd; g.fillRect(0, 0, w, h);
-          g.fillStyle = 'rgba(255,255,255,0.7)';
-          for (var i = 0; i < 18; i++) {
-            var x = rand() * w, y = range(30, 130), rx = range(20, 60);
-            g.beginPath(); g.ellipse(x, y, rx, rx * 0.22, 0, 0, Math.PI * 2); g.fill();
-          }
-        }, [1, 1]);
-        skyTex.mapping = THREE.EquirectangularReflectionMapping;
+        // ---------- Photo projection ----------
+        var photoCam = new THREE.PerspectiveCamera(PHOTO_FOV, 1, 1, 1000);
+        photoCam.position.copy(PHOTO_POS);
+        photoCam.lookAt(PHOTO_LOOK);
+        photoCam.updateMatrixWorld(true);
+        var photoVP = new THREE.Matrix4().multiplyMatrices(photoCam.projectionMatrix, photoCam.matrixWorldInverse);
+        var sunDir = new THREE.Vector3(0.55, 0.8, 0.35).normalize();
 
-        // ---------- Materials ----------
-        var wallMat = new THREE.MeshStandardMaterial({ map: plasterTex, bumpMap: plasterBump, bumpScale: 0.6, roughness: 0.92 });
-        var plinthMat = new THREE.MeshStandardMaterial({ color: 0xB9AD93, roughness: 1 });
-        var roofMat = new THREE.MeshStandardMaterial({ map: roofTex, bumpMap: roofBump, bumpScale: 1.4, roughness: 0.6, metalness: 0.05 });
-        var glassMat = new THREE.MeshStandardMaterial({ map: glassTex, roughness: 0.15, metalness: 0.25 });
+        var shared = {
+          uPhoto: { value: photoTex },
+          uPhotoVP: { value: photoVP },
+          uSun: { value: sunDir },
+          uMix: { value: 1.0 }
+        };
+
+        var vertexShader = [
+          'varying vec3 vWorld;',
+          'varying vec3 vN;',
+          'void main() {',
+          '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+          '  vWorld = wp.xyz;',
+          '  vN = normalize(mat3(modelMatrix) * normal);',
+          '  gl_Position = projectionMatrix * viewMatrix * wp;',
+          '}'
+        ].join('\n');
+
+        var fragmentShader = [
+          'uniform sampler2D uPhoto;',
+          'uniform mat4 uPhotoVP;',
+          'uniform vec3 uBase;',
+          'uniform vec3 uSun;',
+          'uniform float uMix;',
+          'varying vec3 vWorld;',
+          'varying vec3 vN;',
+          'void main() {',
+          '  float diff = max(dot(normalize(vN), normalize(uSun)), 0.0);',
+          '  vec3 lit = uBase * (0.45 + 0.55 * diff);',
+          '  vec4 p = uPhotoVP * vec4(vWorld, 1.0);',
+          '  vec2 uv = p.xy / p.w * 0.5 + 0.5;',
+          '  vec3 proj = lit;',
+          '  if (p.w > 0.0 && uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {',
+          '    proj = texture2D(uPhoto, uv).rgb;',
+          '  }',
+          '  gl_FragColor = vec4(mix(lit, proj, uMix), 1.0);',
+          '}'
+        ].join('\n');
+
+        var projected = [];
+        function projMat(hex) {
+          var m = new THREE.ShaderMaterial({
+            uniforms: Object.assign({}, shared, { uBase: { value: new THREE.Color(hex) } }),
+            vertexShader: vertexShader,
+            fragmentShader: fragmentShader
+          });
+          projected.push(m);
+          return m;
+        }
+
+        // Standard materials for things the photo cannot cover
         var trimMat = new THREE.MeshStandardMaterial({ color: 0x2F5A3A, roughness: 0.55 });
-        var whiteMat = new THREE.MeshStandardMaterial({ color: 0xF3EFE4, roughness: 0.7 });
-        var fasciaMat = new THREE.MeshStandardMaterial({ color: 0x5A3A2A, roughness: 0.7 });
         var darkMat = new THREE.MeshStandardMaterial({ color: 0x1F2E26, roughness: 0.7 });
-        var grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 });
-        var dirtMat = new THREE.MeshStandardMaterial({ map: dirtTex, roughness: 1 });
-        var pathMat = new THREE.MeshStandardMaterial({ map: pathTex, roughness: 0.9 });
         var barkMat = new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.95 });
         var leafMat = new THREE.MeshStandardMaterial({ map: foliageTex, roughness: 0.9 });
         var frondMat = new THREE.MeshStandardMaterial({ color: 0x3E7430, roughness: 0.75, side: THREE.DoubleSide });
-        var hedgeMat = new THREE.MeshStandardMaterial({ color: 0x4A7F36, roughness: 0.95 });
-        var flowerMat = new THREE.MeshStandardMaterial({ color: 0xA8332B, roughness: 0.8 });
-        var signMat = new THREE.MeshStandardMaterial({ map: makeTexture(1024, 300, function (g, w, h) {
-          g.fillStyle = '#FBF8F0'; g.fillRect(0, 0, w, h);
-          g.textAlign = 'center';
-          g.fillStyle = '#1F5AA6'; g.font = 'bold 118px Arial, sans-serif';
-          g.fillText('MADALITSO', w / 2, 120);
-          g.fillStyle = '#C8322A'; g.font = 'bold 70px Arial, sans-serif';
-          g.fillText('(PVT)', w / 2 - 150, 205);
-          g.fillStyle = '#1F5AA6';
-          g.fillText('HIGH SCHOOLS', w / 2 + 70, 205);
-          g.fillStyle = '#222'; g.font = 'italic 50px Arial, sans-serif';
-          g.fillText('"A Pathway to Success"', w / 2, 262);
-        }), roughness: 0.5 });
+        var shrubMat = new THREE.MeshStandardMaterial({ color: 0x4A7F36, roughness: 0.95 });
 
         // ---------- Scene ----------
         var scene = new THREE.Scene();
+        var skyCanvas = document.createElement('canvas');
+        skyCanvas.width = 4; skyCanvas.height = 256;
+        var sg = skyCanvas.getContext('2d');
+        var skyGrad = sg.createLinearGradient(0, 0, 0, 256);
+        skyGrad.addColorStop(0, '#7FA9CC');
+        skyGrad.addColorStop(1, '#DCE5E6');
+        sg.fillStyle = skyGrad; sg.fillRect(0, 0, 4, 256);
+        var skyTex = new THREE.CanvasTexture(skyCanvas);
         scene.background = skyTex;
-        scene.fog = new THREE.Fog(0xD7E2E4, 140, 340);
+        scene.fog = new THREE.Fog(0xD7E2E4, 220, 480);
 
         var renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -251,134 +200,83 @@
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         el.appendChild(renderer.domElement);
 
-        // Sky reflections and light from the environment
-        var pmrem = new THREE.PMREMGenerator(renderer);
-        scene.environment = pmrem.fromEquirectangular(skyTex).texture;
+        var camera = new THREE.PerspectiveCamera(PHOTO_FOV, el.clientWidth / el.clientHeight, 0.5, 900);
+        camera.position.copy(PHOTO_POS);
 
-        var camera = new THREE.PerspectiveCamera(40, el.clientWidth / el.clientHeight, 0.5, 700);
-        camera.position.set(44, 40, 66);
-
-        scene.add(new THREE.HemisphereLight(0xdcefff, 0x5a6b3a, 0.55));
-        var sun = new THREE.DirectionalLight(0xfff0d2, 1.25);
-        sun.position.set(40, 60, 30);
+        scene.add(new THREE.HemisphereLight(0xdcefff, 0x5a6b3a, 0.6));
+        var sun = new THREE.DirectionalLight(0xfff0d2, 1.2);
+        sun.position.copy(sunDir).multiplyScalar(120);
         sun.castShadow = true;
         sun.shadow.mapSize.set(big ? 2048 : 1024, big ? 2048 : 1024);
-        sun.shadow.camera.left = -60; sun.shadow.camera.right = 60;
-        sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60;
-        sun.shadow.camera.near = 1; sun.shadow.camera.far = 220;
+        sun.shadow.camera.left = -80; sun.shadow.camera.right = 80;
+        sun.shadow.camera.top = 80; sun.shadow.camera.bottom = -80;
+        sun.shadow.camera.near = 1; sun.shadow.camera.far = 300;
         sun.shadow.bias = -0.0005;
-        sun.shadow.radius = 3;
         scene.add(sun);
 
         function mesh(geo, mat, parent, x, y, z) {
           var m = new THREE.Mesh(geo, mat);
-          m.castShadow = true;
+          m.castShadow = !(mat instanceof THREE.ShaderMaterial);
           m.receiveShadow = true;
           m.position.set(x, y, z);
           (parent || scene).add(m);
           return m;
         }
 
-        // ---------- Ground ----------
-        var ground = mesh(new THREE.PlaneGeometry(260, 260), grassMat);
+        // ---------- Ground and backdrop ----------
+        // Ground: the photo covers the courtyard and yards; the rest is grass
+        var ground = mesh(new THREE.PlaneGeometry(400, 400), projMat(0x5B7F3F), null, 0, 0, 0);
         ground.rotation.x = -Math.PI / 2;
         ground.castShadow = false;
 
-        // Paved courtyard path and forecourt
-        var path = mesh(new THREE.PlaneGeometry(7, 46), pathMat);
-        path.rotation.x = -Math.PI / 2;
-        path.position.set(0, 0.03, 2);
-        path.castShadow = false;
-        var yard = mesh(new THREE.PlaneGeometry(42, 16), pathMat);
-        yard.rotation.x = -Math.PI / 2;
-        yard.position.set(0, 0.03, 20);
-        yard.castShadow = false;
-        // Bare earth patches near the walls
-        [[-26, 22, 10, 4], [22, 24, 8, 3], [-6, -36, 14, 5]].forEach(function (d) {
-          var p = mesh(new THREE.PlaneGeometry(d[2], d[3]), dirtMat);
-          p.rotation.x = -Math.PI / 2;
-          p.position.set(d[0], 0.02, d[1]);
-          p.castShadow = false;
-        });
+        // Backdrop: the tree line and hills behind the campus, taken from the photo
+        var backdrop = mesh(new THREE.PlaneGeometry(900, 500), projMat(0x3F6B33), null, 0, 60, -170);
+        backdrop.castShadow = false;
 
         // ---------- Buildings ----------
-        // A block: plaster walls with a plinth, red gabled roof with fascia,
-        // windows with sills, a door, and optionally a columned verandah on one long side
-        function block(cx, cz, len, depth, alongZ, verandahSide) {
+        // Plaster walls and red roofs, all covered by the photo from the photo camera.
+        // Layout matches the aerial photo: a long left wing, two rows of blocks at the back,
+        // a long right wing, the front block beside the gate, and a dark-roofed block at the back right.
+        function block(cx, cz, len, depth, alongZ, roofHex, wallHex) {
           var g = new THREE.Group();
           g.position.set(cx, 0, cz);
           if (alongZ) g.rotation.y = Math.PI / 2;
           scene.add(g);
 
-          var wallH = 3.6, roofH = 2.3, eave = 1.0;
-
-          mesh(new THREE.BoxGeometry(len, wallH, depth), wallMat, g, 0, wallH / 2, 0);
-          mesh(new THREE.BoxGeometry(len + 0.1, 0.55, depth + 0.1), plinthMat, g, 0, 0.28, 0);
+          var wallH = 3.6, roofH = 2.4, eave = 1.0;
+          mesh(new THREE.BoxGeometry(len, wallH, depth), projMat(wallHex || 0xEFE7D5), g, 0, wallH / 2, 0);
 
           var shape = new THREE.Shape();
           shape.moveTo(-depth / 2 - eave, 0);
           shape.lineTo(depth / 2 + eave, 0);
           shape.lineTo(0, roofH);
           shape.closePath();
-          var roof = mesh(new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false }), roofMat, g, -len / 2, wallH, 0);
+          var roof = mesh(new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false }), projMat(roofHex || 0xB24A3F), g, -len / 2, wallH, 0);
           roof.rotation.y = Math.PI / 2;
-
-          // Fascia boards along both eaves
-          mesh(new THREE.BoxGeometry(len, 0.25, 0.12), fasciaMat, g, 0, wallH - 0.05, depth / 2 + eave - 0.05);
-          mesh(new THREE.BoxGeometry(len, 0.25, 0.12), fasciaMat, g, 0, wallH - 0.05, -depth / 2 - eave + 0.05);
-
-          var n = Math.max(2, Math.floor(len / 2.8));
-          for (var i = 0; i < n; i++) {
-            var wx = -len / 2 + (i + 0.5) * (len / n);
-            [depth / 2 + 0.06, -depth / 2 - 0.06].forEach(function (zz) {
-              mesh(new THREE.BoxGeometry(1.3, 1.6, 0.1), glassMat, g, wx, 1.95, zz);
-              mesh(new THREE.BoxGeometry(1.5, 0.12, 0.25), whiteMat, g, wx, 1.1, zz + (zz > 0 ? 0.08 : -0.08));
-            });
-          }
-          mesh(new THREE.BoxGeometry(1.5, 2.4, 0.12), trimMat, g, len * 0.22 - len / 2, 1.2, depth / 2 + 0.07);
-
-          if (verandahSide) {
-            var s = verandahSide;
-            var vz = s * (depth / 2 + 1.6);
-            mesh(new THREE.BoxGeometry(len, 0.3, 3.2), plinthMat, g, 0, 0.15, vz);
-            var cols = Math.max(3, Math.floor(len / 3.5));
-            for (var c = 0; c <= cols; c++) {
-              var cx2 = -len / 2 + (c / cols) * len;
-              mesh(new THREE.CylinderGeometry(0.2, 0.24, wallH - 0.2, 10), whiteMat, g, cx2, wallH / 2, s * (depth / 2 + 2.9));
-            }
-            mesh(new THREE.BoxGeometry(len + 0.4, 0.3, 0.4), whiteMat, g, 0, wallH - 0.15, s * (depth / 2 + 2.9));
-          }
           return g;
         }
 
-        block(-14, -5, 28, 7, true, 1);   // left wing, verandah facing the courtyard
-        block(14, -7, 24, 7, true, -1);   // right wing, verandah facing the courtyard
-        block(0, -26, 22, 7, false, 0);   // back block
-        block(17, 14, 9, 7, false, 0);    // front right block beside the gate
-        block(-19, 17, 9, 7, false, 0);   // front left block
+        block(-21, -4, 32, 8, true, 0xB24A3F);     // left near wing
+        block(-11, -16, 24, 7, false, 0xB24A3F);   // left back row, front
+        block(-6, -27, 22, 7, false, 0xB24A3F);    // left back row, back
+        block(12, -6, 30, 8, true, 0xB24A3F);      // right wing
+        block(22, -25, 20, 7, false, 0xB24A3F);    // right back row
+        block(17, 16, 14, 8, false, 0xB24A3F);     // front block beside the gate, with the school sign
+        block(35, -8, 7, 6, true, 0xB24A3F);       // small block at the far right
+        block(26, -42, 34, 8, false, 0x3A3F44);    // dark-roofed block behind
 
-        // ---------- Gate, posts and school sign ----------
-        mesh(new THREE.BoxGeometry(14, 2.2, 0.8), wallMat, null, -5, 1.1, 27);
-        mesh(new THREE.BoxGeometry(10, 2.6, 0.5), wallMat, null, 13, 1.3, 26.2);
-        mesh(new THREE.BoxGeometry(6, 2.4, 0.2), trimMat, null, -3, 1.2, 27.1);
-        mesh(new THREE.BoxGeometry(6, 2.4, 0.2), trimMat, null, 3, 1.2, 27.1);
-        mesh(new THREE.BoxGeometry(0.2, 2.6, 0.2), darkMat, null, 0, 1.3, 27.2);
-        mesh(new THREE.BoxGeometry(1.2, 3.4, 1.2), wallMat, null, -6.2, 1.7, 27.1);
-        mesh(new THREE.BoxGeometry(1.2, 3.4, 1.2), wallMat, null, 6.2, 1.7, 27.1);
-        var sign = mesh(new THREE.PlaneGeometry(8, 2.3), signMat, null, 13, 1.8, 26.6);
-        sign.castShadow = false;
+        // ---------- Gate and boundary wall ----------
+        mesh(new THREE.BoxGeometry(26, 2.4, 0.9), projMat(0xE8E0CC), null, -4, 1.2, 25);
+        mesh(new THREE.BoxGeometry(12, 2.4, 0.9), projMat(0xE8E0CC), null, 26, 1.2, 25);
+        mesh(new THREE.BoxGeometry(6.2, 2.4, 0.25), trimMat, null, -7.6, 1.2, 25.5);
+        mesh(new THREE.BoxGeometry(6.2, 2.4, 0.25), trimMat, null, -0.4, 1.2, 25.5);
+        mesh(new THREE.BoxGeometry(1.2, 3.2, 1.2), projMat(0xE8E0CC), null, -11.4, 1.6, 25.2);
+        mesh(new THREE.BoxGeometry(1.2, 3.2, 1.2), projMat(0xE8E0CC), null, 3.2, 1.6, 25.2);
 
-        // Low boundary walls with flowering bushes
-        mesh(new THREE.BoxGeometry(18, 1.5, 0.5), wallMat, null, -28, 0.75, 28);
-        mesh(new THREE.BoxGeometry(12, 1.5, 0.5), wallMat, null, 34, 0.75, 28);
-        for (var b = -36; b <= -20; b += 2.4) {
-          mesh(new THREE.SphereGeometry(0.9, 8, 6), hedgeMat, null, b, 1.2, 28.6);
-          mesh(new THREE.SphereGeometry(0.35, 6, 4), flowerMat, null, b + 0.3, 1.9, 28.7);
-        }
-        // Hedges along the path
-        for (var z = -20; z <= 18; z += 3.5) {
-          mesh(new THREE.SphereGeometry(1.1, 8, 6), hedgeMat, null, -4.5, 0.9, z);
-          mesh(new THREE.SphereGeometry(1.1, 8, 6), hedgeMat, null, 4.5, 0.9, z);
+        // ---------- Courtyard planting, from the photo ----------
+        for (var z = -22; z <= 20; z += 4) {
+          mesh(new THREE.SphereGeometry(0.9, 8, 6), shrubMat, null, -2.8, 0.7, z + range(-0.8, 0.8));
+          mesh(new THREE.SphereGeometry(0.9, 8, 6), shrubMat, null, 1.6, 0.7, z + range(-0.8, 0.8));
         }
 
         // ---------- Palms ----------
@@ -394,10 +292,9 @@
             f.rotation.x = 1.3;
           }
         }
-        palm(-2.6, 4, 1.1); palm(2.6, 0, 1.0); palm(-2.6, -6, 1.15);
-        palm(2.6, -12, 1.0); palm(-2.6, 10, 1.05); palm(3.2, 17, 0.95);
+        palm(-3.2, -2, 1.0); palm(1.8, -12, 0.9); palm(-3.4, 8, 0.95); palm(2.6, 14, 0.85);
 
-        // ---------- Trees ----------
+        // ---------- Trees around the campus (kept clear of the photo's view) ----------
         function tree(x, z, s) {
           var g = new THREE.Group();
           g.position.set(x, 0, z);
@@ -407,22 +304,40 @@
           mesh(new THREE.IcosahedronGeometry(1.6 * s, 2), leafMat, g, 1.0 * s, 4.7 * s, 0.5 * s);
           mesh(new THREE.IcosahedronGeometry(1.5 * s, 2), leafMat, g, -1.0 * s, 4.4 * s, -0.6 * s);
         }
-        for (var t = 0; t < 40; t++) {
-          var tx = range(-80, 80), tz = range(-70, 60);
-          if (tx > -36 && tx < 36 && tz > -34 && tz < 34) continue;
-          tree(tx, tz, range(0.9, 1.6));
+        for (var t = 0; t < 26; t++) {
+          var side = t % 2 === 0 ? -1 : 1;
+          var tx = side * range(48, 110);
+          var tz = range(-70, 50);
+          tree(tx, tz, range(1.0, 1.7));
         }
 
         // ---------- Controls ----------
         var controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.08;
-        controls.target.set(0, 2, 6);
-        controls.minDistance = 18;
-        controls.maxDistance = 130;
-        controls.maxPolarAngle = Math.PI * 0.47;
+        controls.target.copy(PHOTO_LOOK);
+        controls.minDistance = 16;
+        controls.maxDistance = 170;
+        controls.maxPolarAngle = Math.PI * 0.49;
         controls.enablePan = true;
         controls.update();
+
+        // Blend: when the view is close to the photo's own camera, show the real photo;
+        // when you move away, blend to the lit 3D model.
+        var tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+        function updateBlend() {
+          tmpA.copy(camera.position).sub(controls.target).normalize();
+          tmpB.copy(PHOTO_POS).sub(PHOTO_LOOK).normalize();
+          var d = tmpA.dot(tmpB);
+          var k = 1 - THREE.MathUtils.smoothstep(d, 0.82, 0.96);
+          shared.uMix.value = k;
+        }
+
+        document.getElementById('resetBtn').addEventListener('click', function () {
+          camera.position.copy(PHOTO_POS);
+          controls.target.copy(PHOTO_LOOK);
+          controls.update();
+        });
 
         window.addEventListener('resize', function () {
           camera.aspect = el.clientWidth / el.clientHeight;
@@ -433,6 +348,7 @@
         (function animate() {
           requestAnimationFrame(animate);
           controls.update();
+          updateBlend();
           renderer.render(scene, camera);
         })();
       } catch (err) {
