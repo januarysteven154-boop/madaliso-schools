@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Campus Tour | Madalitso Schools</title>
+  <meta name="description" content="Walk around a 3D model of the Madalitso High Schools campus in Soche, Blantyre.">
+  <!-- social-preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Madalitso Schools">
+  <meta property="og:title" content="3D Campus Tour | Madalitso Schools">
+  <meta property="og:description" content="Walk around a 3D model of the Madalitso High Schools campus in Soche, Blantyre.">
+  <meta property="og:url" content="https://madalitso-schools.neocities.org/campus-3d.html">
+  <meta property="og:image" content="https://madalitso-schools.neocities.org/campus.jpg">
+  <meta property="og:image:alt" content="Madalitso High Schools campus">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="3D Campus Tour | Madalitso Schools">
+  <meta name="twitter:description" content="Walk around a 3D model of the Madalitso High Schools campus in Soche, Blantyre.">
+  <meta name="twitter:image" content="https://madalitso-schools.neocities.org/campus.jpg">
+  <link rel="canonical" href="https://madalitso-schools.neocities.org/campus-3d.html">
+  <!-- /social-preview -->
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">3D tour</span>
+        <h1>Our Campus</h1>
+        <p>Walk around the Madalitso High Schools campus.</p>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="campus-view" id="campus">
+        <div class="campus-fallback" id="fallback" style="display:none">
+          <p>This 3D view needs a browser with WebGL. You can still see the campus in the <a href="photos.html">photos</a>.</p>
+        </div>
+      </div>
+      <p class="hint">Drag to look around. Pinch or scroll to zoom.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    (function () {
+      var el = document.getElementById('campus');
+
+      function showFallback() {
+        el.querySelector('canvas') && el.querySelector('canvas').remove();
+        document.getElementById("fallback").style.display = "grid";
+      }
+
+      try {
+        if (!window.THREE || !THREE.OrbitControls) { showFallback(); return; }
+
+        var scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xBFD9E8);
+        scene.fog = new THREE.Fog(0xBFD9E8, 70, 160);
+
+        var camera = new THREE.PerspectiveCamera(45, el.clientWidth / el.clientHeight, 0.1, 500);
+        camera.position.set(30, 20, 38);
+
+        var renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(el.clientWidth, el.clientHeight);
+        el.appendChild(renderer.domElement);
+
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x556644, 0.9));
+        var sun = new THREE.DirectionalLight(0xffffff, 0.8);
+        sun.position.set(25, 40, 15);
+        scene.add(sun);
+
+        var grassMat = new THREE.MeshLambertMaterial({ color: 0x5C8F3E });
+        var wallMat = new THREE.MeshLambertMaterial({ color: 0xF7F1E3 });
+        var roofMat = new THREE.MeshLambertMaterial({ color: 0xB8463F });
+        var glassMat = new THREE.MeshLambertMaterial({ color: 0x3B4A55 });
+        var pathMat = new THREE.MeshLambertMaterial({ color: 0xD9C9A8 });
+        var gateMat = new THREE.MeshLambertMaterial({ color: 0x2F5A3A });
+        var trunkMat = new THREE.MeshLambertMaterial({ color: 0x6B4A2B });
+        var leafMat = new THREE.MeshLambertMaterial({ color: 0x3F7A34 });
+
+        function box(w, h, d, mat, x, y, z) {
+          var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          m.position.set(x, y, z);
+          return m;
+        }
+
+        // Ground
+        var ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), grassMat);
+        ground.rotation.x = -Math.PI / 2;
+        scene.add(ground);
+
+        // Central path from the gate into the courtyard
+        var path = new THREE.Mesh(new THREE.PlaneGeometry(5, 34), pathMat);
+        path.rotation.x = -Math.PI / 2;
+        path.position.set(0, 0.02, 4);
+        scene.add(path);
+
+        // A block: white walls with a red gabled roof, windows on both long faces
+        function block(x, z, len, depth, windows) {
+          var g = new THREE.Group();
+          var wallH = 3.4, roofH = 1.8;
+          g.add(box(len, wallH, depth, wallMat, 0, wallH / 2, 0));
+
+          var shape = new THREE.Shape();
+          shape.moveTo(-depth / 2 - 0.4, 0);
+          shape.lineTo(depth / 2 + 0.4, 0);
+          shape.lineTo(0, roofH);
+          shape.closePath();
+          var roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false }), roofMat);
+          roof.rotation.y = Math.PI / 2;
+          roof.position.set(-len / 2, wallH, 0);
+          g.add(roof);
+
+          var n = windows || Math.floor(len / 2);
+          for (var i = 0; i < n; i++) {
+            var wx = -len / 2 + (i + 0.5) * (len / n);
+            g.add(box(0.9, 1.2, 0.12, glassMat, wx, 1.7, depth / 2 + 0.06));
+            g.add(box(0.9, 1.2, 0.12, glassMat, wx, 1.7, -depth / 2 - 0.06));
+          }
+          g.position.set(x, 0, z);
+          scene.add(g);
+        }
+
+        block(-11, -6, 14, 6);
+        block(11, -6, 14, 6);
+        block(0, -17, 12, 6);
+        block(-13, 11, 8, 6);
+        block(13, 11, 8, 6);
+
+        // Gate wall with the school sign
+        scene.add(box(24, 2.6, 0.6, wallMat, 0, 1.3, 24));
+        scene.add(box(4.6, 2.2, 0.2, gateMat, -4.5, 1.1, 24.3));
+        scene.add(box(4.6, 2.2, 0.2, gateMat, 0, 1.1, 24.3));
+        scene.add(box(1.2, 3.2, 1.2, wallMat, -12.5, 1.6, 24));
+        scene.add(box(1.2, 3.2, 1.2, wallMat, 12.5, 1.6, 24));
+
+        var c = document.createElement('canvas');
+        c.width = 1024; c.height = 320;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#FBF5EA';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#6E1F2F';
+        ctx.font = 'bold 110px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('MADALITSO', c.width / 2, 130);
+        ctx.font = 'bold 64px Georgia, serif';
+        ctx.fillText('HIGH SCHOOLS', c.width / 2, 210);
+        ctx.fillStyle = '#B8861B';
+        ctx.font = 'italic 44px Georgia, serif';
+        ctx.fillText('A Pathway to Success', c.width / 2, 280);
+        var signTex = new THREE.CanvasTexture(c);
+        var sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.2), new THREE.MeshBasicMaterial({ map: signTex }));
+        sign.position.set(0, 2.4, 24.35);
+        scene.add(sign);
+
+        // Trees
+        function tree(x, z, s) {
+          var g = new THREE.Group();
+          var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * s, 0.35 * s, 2 * s, 8), trunkMat);
+          trunk.position.y = s;
+          g.add(trunk);
+          var leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(2 * s, 1), leafMat);
+          leaves.position.y = 3.4 * s;
+          g.add(leaves);
+          g.position.set(x, 0, z);
+          scene.add(g);
+        }
+        [[-24, -22, 1.2], [-20, 2, 1], [22, -24, 1.3], [24, 2, 1.1], [-28, 14, 1], [28, 16, 1.2],
+         [-6, 30, 1], [8, 32, 1.1], [-22, -10, 1.1], [22, -10, 1], [0, -30, 1.3], [-14, 30, 1.2]]
+          .forEach(function (t) { tree(t[0], t[1], t[2]); });
+
+        var controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.target.set(0, 2.5, 4);
+        controls.minDistance = 12;
+        controls.maxDistance = 80;
+        controls.maxPolarAngle = Math.PI * 0.47;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.35;
+        controls.addEventListener('start', function () { controls.autoRotate = false; });
+        controls.update();
+
+        window.addEventListener('resize', function () {
+          camera.aspect = el.clientWidth / el.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(el.clientWidth, el.clientHeight);
+        });
+
+        (function animate() {
+          requestAnimationFrame(animate);
+          controls.update();
+          renderer.render(scene, camera);
+        })();
+      } catch (err) {
+        showFallback();
+      }
+    })();
+  </script>
+
+</body>
+</html>

@@ -3,111 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Madaliso Schools | Madaliso High School and Madaliso Private Primary School</title>
-  <meta name="description" content="Madaliso High School and Madaliso Private Primary School. Explore our campus, learn about our programmes, and access student and teacher portals.">
-  <style>
-    :root { --navy: #0b2545; --gold: #c9a227; --light: #f5f7fa; --text: #1f2933; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--light); line-height: 1.6; }
-    header { background: var(--navy); color: #fff; padding: 1rem 1.25rem; position: sticky; top: 0; z-index: 10; }
-    header .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
-    .logo { font-weight: 700; font-size: 1.15rem; letter-spacing: .5px; color: #fff; text-decoration: none; }
-    nav a { color: #fff; text-decoration: none; margin-left: 1rem; font-size: .95rem; }
-    nav a:hover { color: var(--gold); }
-    .hero { background: linear-gradient(135deg, var(--navy), #1d4f91); color: #fff; text-align: center; padding: 5rem 1.25rem; }
-    .hero h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin-bottom: .75rem; }
-    .hero p { max-width: 640px; margin: 0 auto 1.75rem; opacity: .92; }
-    .btn { display: inline-block; background: var(--gold); color: var(--navy); padding: .75rem 1.5rem; border-radius: 6px; font-weight: 700; text-decoration: none; margin: .25rem; }
-    .btn.outline { background: transparent; color: #fff; border: 2px solid #fff; }
-    section { max-width: 1000px; margin: 0 auto; padding: 3.5rem 1.25rem; }
-    section h2 { color: var(--navy); font-size: 1.7rem; margin-bottom: 1rem; text-align: center; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
-    .card { background: #fff; border-radius: 10px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,.07); border-top: 4px solid var(--gold); }
-    .card h3 { color: var(--navy); margin-bottom: .5rem; }
-    .card a.card-link { color: inherit; text-decoration: none; display: block; }
-    .card a.card-link:hover h3 { color: var(--gold); }
-    .card .more { display: inline-block; margin-top: .5rem; color: var(--navy); font-weight: 600; }
-    .tour { background: #fff; border-radius: 10px; padding: 2.5rem 1.5rem; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,.07); }
-    footer { background: var(--navy); color: #cfd8e3; text-align: center; padding: 2rem 1rem; font-size: .9rem; }
-    footer a { color: var(--gold); text-decoration: none; }
-  </style>
+  <title>Madalitso Schools | A Pathway to Success</title>
+  <meta name="description" content="Madalitso High Schools and Madalitso Private Primary School in Soche, Blantyre. A Pathway to Success.">
+  <!-- social-preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Madalitso Schools">
+  <meta property="og:title" content="Madalitso Schools | A Pathway to Success">
+  <meta property="og:description" content="Madalitso High Schools and Madalitso Private Primary School in Soche, Blantyre. A Pathway to Success.">
+  <meta property="og:url" content="https://madalitso-schools.neocities.org/">
+  <meta property="og:image" content="https://madalitso-schools.neocities.org/campus.jpg">
+  <meta property="og:image:alt" content="Madalitso High Schools campus">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Madalitso Schools | A Pathway to Success">
+  <meta name="twitter:description" content="Madalitso High Schools and Madalitso Private Primary School in Soche, Blantyre. A Pathway to Success.">
+  <meta name="twitter:image" content="https://madalitso-schools.neocities.org/campus.jpg">
+  <link rel="canonical" href="https://madalitso-schools.neocities.org/">
+  <!-- /social-preview -->
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
 
-  <header>
-    <div class="wrap">
-      <a class="logo" href="index.html">Madaliso Schools</a>
-      <nav>
-        <a href="#schools">Schools</a>
-        <a href="#tour">Campus Tour</a>
-        <a href="#portals">Portals</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </div>
-  </header>
+  <div id="site-header"></div>
 
   <main>
-    <div class="hero">
-      <h1>Welcome to Madaliso Schools</h1>
-      <p>Quality primary and secondary education, built on discipline, character and academic excellence.</p>
-      <a class="btn" href="#tour">Explore Our Campus</a>
-      <a class="btn outline" href="#portals">Student and Teacher Login</a>
-    </div>
-
-    <section id="schools">
-      <h2>Our Schools</h2>
-      <div class="cards">
-        <div class="card">
-          <a class="card-link" href="high-school.html">
-            <h3>Madaliso High School</h3>
-            <p>Secondary education from Form 1 to Form 4, preparing students for national examinations and the next stage of their lives.</p>
-            <span class="more">View classes &rarr;</span>
-          </a>
-        </div>
-        <div class="card">
-          <a class="card-link" href="primary-school.html">
-            <h3>Madaliso Private Primary School</h3>
-            <p>A caring foundation for young learners from Standard 1 to Standard 8, focused on literacy, numeracy and good habits.</p>
-            <span class="more">View classes &rarr;</span>
-          </a>
-        </div>
+    <section class="hero">
+      <div class="wrap">
+        <img class="logo-card" src="logo.jpg" alt="Madalitso High Schools crest: MHS, A Pathway to Success">
+        <h1>Madalitso Schools</h1>
+        <p class="slogan">A Pathway to Success</p>
+        <p class="tagline">Building Today, Shaping Tomorrow</p>
       </div>
     </section>
 
-    <section id="tour">
-      <h2>Campus Tour</h2>
-      <div class="tour">
-        <p>Our 3D campus tour is coming soon. Walk through our classrooms, grounds and facilities from anywhere.</p>
-      </div>
-    </section>
-
-    <section id="portals">
-      <h2>Portals</h2>
-      <div class="cards">
-        <div class="card">
-          <h3>Student Login</h3>
-          <p>Access your results, timetable and learning resources.</p>
+    <section class="wrap cards">
+      <a class="explore-card" href="campus-3d.html">
+        <img src="campus.jpg" alt="Madalitso High Schools campus with red-roofed buildings">
+        <span class="tag">Explore the campus in 3D</span>
+      </a>
+      <a class="card uniform" href="high-school.html">
+        <img src="high-school-uniform.jpg" alt="Madalitso High Schools students in maroon and gold uniform">
+        <div class="cap">
+          <span>Madalitso High Schools</span>
+          <svg class="ico arrow" viewBox="0 0 48 24"><path d="M3 12 C14 10, 30 13, 43 11 M34 4 C37 7, 40 9, 44 11 C41 13, 38 16, 34 20"/></svg>
         </div>
-        <div class="card">
-          <h3>Parent Results</h3>
-          <p>Check your child's results using their student ID and your details.</p>
+      </a>
+      <a class="card uniform" href="primary-school.html">
+        <img src="primary-school-uniform.jpg" alt="Madalitso Private Primary School pupils in uniform">
+        <div class="cap">
+          <span>Madalitso Private Primary School</span>
+          <svg class="ico arrow" viewBox="0 0 48 24"><path d="M3 12 C14 10, 30 13, 43 11 M34 4 C37 7, 40 9, 44 11 C41 13, 38 16, 34 20"/></svg>
         </div>
-        <div class="card">
-          <h3>Teacher Login</h3>
-          <p>Manage exams, record scores and generate school reports.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="contact">
-      <h2>Contact Us</h2>
-      <p style="text-align:center;">Add your address, phone number and email here.</p>
+      </a>
     </section>
   </main>
 
-  <footer>
-    <p>&copy; 2026 Madaliso Schools. All rights reserved.</p>
-  </footer>
+  <div id="site-footer"></div>
 
 </body>
 </html>
