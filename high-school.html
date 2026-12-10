@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Madaliso High School | Secondary Classes Form 1 to Form 4</title>
+  <meta name="description" content="Madaliso High School. Secondary education from Form 1 to Form 4 across West, East and South classes.">
+  <style>
+    :root { --navy: #0b2545; --gold: #c9a227; --light: #f5f7fa; --text: #1f2933; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--light); line-height: 1.6; }
+    header { background: var(--navy); color: #fff; padding: 1rem 1.25rem; position: sticky; top: 0; z-index: 10; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; max-width: 1000px; margin: 0 auto; }
+    .logo { font-weight: 700; font-size: 1.15rem; letter-spacing: .5px; color: #fff; text-decoration: none; }
+    nav a { color: #fff; text-decoration: none; margin-left: 1rem; font-size: .95rem; }
+    nav a:hover { color: var(--gold); }
+    .hero { background: linear-gradient(135deg, var(--navy), #1d4f91); color: #fff; text-align: center; padding: 3.5rem 1.25rem; }
+    .hero h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); margin-bottom: .5rem; }
+    .hero p { max-width: 640px; margin: 0 auto; opacity: .92; }
+    section { max-width: 1000px; margin: 0 auto; padding: 3rem 1.25rem; }
+    section h2 { color: var(--navy); font-size: 1.6rem; margin-bottom: .5rem; text-align: center; }
+    .intro { text-align: center; margin-bottom: 2rem; color: #52606d; }
+    .forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; }
+    .form-card { background: #fff; border-radius: 10px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,.07); border-top: 4px solid var(--gold); }
+    .form-card h3 { color: var(--navy); font-size: 1.25rem; margin-bottom: 1rem; }
+    .classes { list-style: none; display: grid; gap: .6rem; }
+    .classes li a { display: block; background: var(--light); color: var(--navy); text-decoration: none; padding: .7rem 1rem; border-radius: 6px; font-weight: 600; border-left: 3px solid var(--navy); }
+    .classes li a:hover { background: var(--navy); color: #fff; border-left-color: var(--gold); }
+    .back { display: inline-block; margin-bottom: 1rem; color: var(--navy); font-weight: 600; text-decoration: none; }
+    footer { background: var(--navy); color: #cfd8e3; text-align: center; padding: 2rem 1rem; font-size: .9rem; }
+    footer a { color: var(--gold); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <a class="logo" href="index.html">Madaliso Schools</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="#classes">Classes</a>
+        <a href="#portals">Portals</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Madaliso High School</h1>
+      <p>Secondary education from Form 1 to Form 4, preparing students for national examinations and beyond.</p>
+    </div>
+
+    <section id="classes">
+      <h2>Our Classes</h2>
+      <p class="intro">Each form is divided into West, East and South classes.</p>
+
+      <div class="forms">
+        <div class="form-card">
+          <h3>Form 1</h3>
+          <ul class="classes">
+            <li><a href="#">Form 1 West</a></li>
+            <li><a href="#">Form 1 East</a></li>
+            <li><a href="#">Form 1 South</a></li>
+          </ul>
+        </div>
+
+        <div class="form-card">
+          <h3>Form 2</h3>
+          <ul class="classes">
+            <li><a href="#">Form 2 West</a></li>
+            <li><a href="#">Form 2 East</a></li>
+            <li><a href="#">Form 2 South</a></li>
+          </ul>
+        </div>
+
+        <div class="form-card">
+          <h3>Form 3</h3>
+          <ul class="classes">
+            <li><a href="#">Form 3 West</a></li>
+            <li><a href="#">Form 3 East</a></li>
+            <li><a href="#">Form 3 South</a></li>
+          </ul>
+        </div>
+
+        <div class="form-card">
+          <h3>Form 4</h3>
+          <ul class="classes">
+            <li><a href="#">Form 4 West</a></li>
+            <li><a href="#">Form 4 East</a></li>
+            <li><a href="#">Form 4 South</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="portals">
+      <h2>Student and Parent Access</h2>
+      <p class="intro">Student results and parent access will be available here once the portal is ready.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Madaliso High School. All rights reserved.</p>
+    <p><a href="index.html">Back to Madaliso Schools home</a></p>
+  </footer>
+
+</body>
+</html>
